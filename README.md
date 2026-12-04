@@ -36,7 +36,10 @@ The question: **is the response caused by CO₂, or by something else that happe
 * **Drying over P₄O₁₀ restores the insulating state** (`Local_02`: 177 Ω → 140–175 kΩ, even above the initial 90 kΩ in humid air).
 
 **Interpretation (a hypothesis, not proven by these data):** fast decompression cools the gas adiabatically
-(4 → 1 atm: ideal-gas estimate 0.67–0.73 × T₀), the dew point is crossed and water condenses on the sensor.
+and water condenses on the pellets. A rough check that this is possible: room air at 25 °C and 30–50 % RH has a water
+partial pressure of 1–1.6 kPa; after release to 1 atm with ¾ of the gas being CO₂ it is 0.25–0.4 kPa, i.e. a frost point of
+about −10…−5 °C, while an ideal adiabatic expansion 4 → 1 atm would cool the gas to ≈ 210 K. Even a small fraction of that
+cooling, or the cold walls after release, crosses the frost point.
 The condensed film — with CO₂ dissolved in it — carries ionic current and raises the capacitance (ε of water ≈ 80);
 compression heats the gas and partly evaporates it. In other words, in this protocol the sensors mostly respond to
 **condensed moisture triggered by pressure steps**, not to CO₂ partial pressure.
@@ -57,18 +60,24 @@ All code is in `eis/` (≈400 lines, numpy + scipy only) and was checked on synt
 |---|---|---|
 | Lin-KK test | linear Kramers–Kronig fit, 4 RC elements per decade (Schönleber et al., 2014) | finds the frequency band where the data are causal and stable; insulating states leave the analyser range at low f and become noise |
 | model-free descriptors | |Z| at 1 MHz / 1 kHz / 10 Hz, C at 2 MHz | comparable for all states, no model assumptions |
-| DRT | Tikhonov regularisation with Gaussian basis + NNLS; λ from real/imaginary cross-validation (Saccoccio et al., 2014) | separates processes by time constant without choosing a circuit |
+| DRT | Tikhonov regularisation with Gaussian basis + NNLS, λ = 10⁻²; only peaks that survive a 100× change of λ (10⁻³…10⁻¹) are reported | separates processes by time constant without choosing a circuit |
 | CNLS fit | `R0 – (R_film ‖ Q_film) – Q_lf`, modulus weighting, multistart, Jacobian errors | quantifies the film in the conducting states |
 
 **Validation on synthetic data** (`figures/validation_synthetic.png`):
-two RC arcs with 1 % noise → fitted R and C within 0.5 %; DRT peaks at the true τ (2.05 µs vs 2 µs, 10.4 ms vs 10 ms)
-with areas within 2 %; Lin-KK residual 0.9 % (= the noise), rising to 1.5 % when drift is added.
+two RC arcs with 1 % noise → fitted R and C within 0.5 %; DRT peaks at the true τ (2.05 µs vs 2 µs, 10.7 ms vs 10 ms)
+with areas within 3.5 % (10 % for two strongly overlapping CPE arcs); Lin-KK residual 0.9 % (= the noise), rising to 1.5 % when drift is added.
 One finding along the way: the usual µ-criterion for choosing the number of KK elements stopped too early
 (9 elements, 3–5 % residuals on 1 %-noise data), so a fixed density of 4 per decade is used instead.
 
+**Choosing λ for the DRT.** Both automatic rules I implemented — real/imaginary cross-validation (Saccoccio et al., 2014) and
+generalised cross-validation — work on synthetic data but fail on these measurements: the first jumped to the edge of the
+search range for 13 of 36 spectra, the second picked λ ≈ 10⁻⁶ and produced spurious peaks. The reason is that real errors are
+not white noise (drift, the capacitive tail at low f). So λ is fixed at 10⁻², and a peak is reported only if it stays within
+0.3 decade when λ changes 100-fold. Peaks within half a decade of the lowest frequency are discarded as window-edge artefacts.
+
 ![bode](figures/fig2_bode_all.png)
 
-**DRT** of the conducting states shows one high-frequency process (film: ~3×10⁵ Hz for `Local_05`) and a
+**DRT** of the conducting states shows one robust high-frequency process (film: 2.5–3.4×10⁵ Hz for `Local_05`) and a
 large low-frequency contribution at the edge of the window (electrode polarisation). The fitted low-frequency CPE exponent is
 n ≈ 0.44–0.53, close to the 0.5 of diffusion, which is consistent with ionic transport in a liquid-like film.
 
@@ -81,7 +90,7 @@ n ≈ 0.44–0.53, close to the 0.5 of diffusion, which is consistent with ionic
 | Local_05 | released, 75 % CO₂ | 9.66 ± 0.06 / 9.61 ± 0.06 | 0.82 | 0.44 |
 | Local_05 | 4 atm, 94 % CO₂ | 10.3 ± 0.1 / 10.0 ± 0.1 | 0.82 / 0.83 | 0.36 / 0.33 |
 
-The simple model leaves systematic residuals of ±4 % (`figures/fig4_fit_example.png`); a second film arc lowers χ² five-fold
+The simple model leaves systematic residuals: ±4 % for `Local_05` (`figures/fig4_fit_example.png`), ~8 % rms for `Local_04`, so the `Local_04` values are indicative; a second film arc lowers χ² five-fold
 but its parameters become uncertain (±20–30 %), so the simple model is reported.
 
 ## Limits — what these data cannot say
