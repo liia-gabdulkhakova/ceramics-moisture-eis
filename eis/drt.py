@@ -113,8 +113,37 @@ class DRT:
         ok = np.where(scores <= self.cv_tol * scores.min())[0]
         return grid[ok.max()]
 
-    def fit(self, lam=None):
-        self.lam = self.choose_lambda() if lam is None else lam
+    def _scaled_system(self):
+        M, b = self._full_matrix("both")
+        nh = M.shape[1] - self.A.shape[1]
+        s = np.median(np.abs(self.z))
+        Ms = M.copy()
+        Ms[:, :] *= s
+        P = np.zeros((self.D.shape[0], M.shape[1]))
+        P[:, nh:] = self.D
+        return Ms, b, P
+
+    def choose_lambda_gcv(self, grid=None):
+        """Generalised cross-validation (Wahba) on the unconstrained Tikhonov problem."""
+        grid = np.geomspace(1e-6, 1e2, 33) if grid is None else grid
+        M, b, P = self._scaled_system()
+        n = len(b)
+        MtM, PtP, Mtb = M.T @ M, P.T @ P, M.T @ b
+        scores = []
+        for lam in grid:
+            Ainv = np.linalg.pinv(MtM + lam * PtP)
+            x = Ainv @ Mtb
+            r = b - M @ x
+            tr = n - np.trace(M @ Ainv @ M.T)
+            scores.append(n * (r @ r) / tr ** 2)
+        scores = np.array(scores)
+        self.gcv_scan = (grid, scores)
+        return grid[int(np.argmin(scores))]
+
+    def fit(self, lam=None, method="gcv"):
+        if lam is None:
+            lam = self.choose_lambda_gcv() if method == "gcv" else self.choose_lambda()
+        self.lam = lam
         x = self._solve(self.lam)
         nh = 2 if self.fit_L else 1
         self.R_inf = x[0]
@@ -143,6 +172,21 @@ class DRT:
             out.append((tau[i], 1 / (2 * np.pi * tau[i]), R))
         tot = sum(p[2] for p in out) or 1
         return [p for p in out if p[2] / tot >= min_frac]
+
+    def robust_peaks(self, lams=(1e-3, 1e-2, 1e-1), tol_dec=0.3, f_edge=None, min_frac=0.05):
+        """Peaks that survive a 100x change of lambda (within `tol_dec` decades of frequency).
+        Peaks within half a decade of the lowest measured frequency are dropped: there gamma is
+        dominated by the capacitive tail that a DRT cannot represent (window-edge artefact)."""
+        f_edge = self.f.min() * 10 ** 0.5 if f_edge is None else f_edge
+        runs = []
+        for lam in lams:
+            d = DRT(self.f, self.z, fit_L=self.fit_L).fit(lam=lam)
+            runs.append([(fp, R) for _, fp, R in d.peaks(min_frac) if fp > f_edge])
+        out = []
+        for fp, R in runs[len(runs) // 2]:
+            if all(any(abs(np.log10(fp / q)) < tol_dec for q, _ in r) for r in runs):
+                out.append((fp, R))
+        return out
 
     @property
     def R_pol(self):
