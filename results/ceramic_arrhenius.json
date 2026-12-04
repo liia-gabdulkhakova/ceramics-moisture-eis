@@ -1,0 +1,20 @@
+{
+ "total": {
+  "Ea_eV": 0.414,
+  "Ea_err_eV": 0.022,
+  "sigma_20C_S_cm": 7.781818181818182e-06,
+  "sigma_300C_S_cm": 0.000535
+ },
+ "arc 1 (bulk)": {
+  "Ea_eV": 0.316,
+  "Ea_err_eV": 0.013,
+  "sigma_20C_S_cm": 2.8533333333333333e-05,
+  "sigma_300C_S_cm": 0.0006114285714285715
+ },
+ "arc 2 (grain boundary)": {
+  "Ea_eV": 0.504,
+  "Ea_err_eV": 0.04,
+  "sigma_20C_S_cm": 1.07e-05,
+  "sigma_300C_S_cm": 0.001712
+ }
+}
