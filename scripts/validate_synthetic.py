@@ -27,7 +27,8 @@ cA = Circuit("R-p(R,C)-p(R,C)")
 pA = [100, 2e4, 1e-10, 1e5, 1e-7]             # tau1 = 2 us, tau2 = 10 ms
 zA = noisy(cA(pA, f), 0.01)
 rA = fit_circuit(cA, f, zA, [50, 1e4, 1e-9, 1e4, 1e-6])
-dA = DRT(f, zA, fit_L=False).fit()
+dA = DRT(f, zA, fit_L=False).fit(lam=1e-2)
+dA.choose_lambda()
 out["A"] = dict(true=pA, fit=rA.params.tolist(), rel_err=(rA.params / pA - 1).tolist(),
                 lam=dA.lam, peaks=[(t, R) for t, _, R in dA.peaks()])
 ax[0, 0].plot(zA.real, -zA.imag, ".", ms=3, label="data (1 % noise)")
@@ -45,7 +46,7 @@ cB = Circuit("R-p(R,Q)-p(R,Q)")
 pB = [100, 5e4, 2e-9, 0.8, 1e5, 2e-7, 0.7]
 zB = noisy(cB(pB, f), 0.01)
 rB = fit_circuit(cB, f, zB, [100, 3e4, 1e-9, 0.85, 1e5, 1e-7, 0.8])
-dB = DRT(f, zB, fit_L=False).fit()
+dB = DRT(f, zB, fit_L=False).fit(lam=1e-2)
 out["B"] = dict(true=pB, fit=rB.params.tolist(), rel_err=(rB.params / pB - 1).tolist(),
                 lam=dB.lam, peaks=[(t, R) for t, _, R in dB.peaks()], R_pol=dB.R_pol)
 ax[0, 1].plot(zB.real, -zB.imag, ".", ms=3)

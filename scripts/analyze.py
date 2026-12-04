@@ -18,6 +18,7 @@ from eis.kk import valid_band
 from eis.io import load
 from eis.protocol import STEPS, step_of, repeat_of
 
+LAM = 1e-2   # DRT regularisation; robustness checked over 1e-3 … 1e-1 (see README)
 SENSORS = ["Local_02", "Local_03", "Local_04", "Local_05"]
 COL = {0: "#1f4e79", 1: "#2e86c1", 2: "#c0392b", 3: "#e67e22", 4: "#8e44ad", 5: "#7f8c8d"}
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
@@ -50,10 +51,10 @@ for s in SENSORS:
                    C_2MHz_pF=float(y1.imag / (2 * np.pi * f.max()) * 1e12)
                    if np.degrees(np.angle(z[np.argmax(f)])) < -70 else np.nan)
         if keep.sum() >= 40:
-            d = DRT(f[keep], z[keep]).fit()
+            d = DRT(f[keep], z[keep]).fit(lam=LAM)
             row["drt_lambda"] = d.lam
             row["drt_Rpol"] = d.R_pol
-            row["drt_peaks_Hz"] = ";".join(f"{fp:.3g}" for _, fp, _ in d.peaks(0.05))
+            row["drt_robust_peaks_Hz"] = ";".join(f"{fp:.3g}" for fp, _ in d.robust_peaks())
             spectra[(s, label)] = (f, z, keep, d)
         else:
             spectra[(s, label)] = (f, z, keep, None)
