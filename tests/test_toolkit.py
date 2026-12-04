@@ -29,7 +29,7 @@ def test_fit_recovers_parameters():
 def test_drt_peak_positions_and_areas():
     c = Circuit("R-p(R,C)-p(R,C)")
     p = [100, 2e4, 1e-10, 1e5, 1e-7]
-    d = DRT(F, c(p, F), fit_L=False).fit()
+    d = DRT(F, c(p, F), fit_L=False).fit(lam=1e-2)
     pk = sorted(d.peaks(), key=lambda x: x[0])
     assert len(pk) == 2
     for (tau, _, R), (t0, R0) in zip(pk, [(2e-6, 2e4), (1e-2, 1e5)]):
