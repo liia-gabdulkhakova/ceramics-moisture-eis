@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Pressure release, not CO2 partial pressure, switches the impedance of ceramic CO2-sensor pellets"
+abstract: >-
+  Electrochemical impedance spectroscopy of four ceramic CO2-sensor pellets under CO2 pressure cycling:
+  windowed linear Kramers-Kronig validation, distribution of relaxation times (Tikhonov, RBF, NNLS) and
+  equivalent-circuit fits, with all code written in numpy/scipy and validated on synthetic spectra.
+  Measurements made in the group of O. I. Solovyov (MIPT) with Ya. S. Krashchuk; data published with permission.
+authors:
+  - family-names: Gabdulkhakova
+    given-names: Liia
+    orcid: "https://orcid.org/0009-0004-3281-9018"
+license: MIT
+repository-code: "https://github.com/liia-gabdulkhakova/ceramics-moisture-eis"
+keywords:
+  - impedance spectroscopy
+  - Kramers-Kronig
+  - distribution of relaxation times
+  - ceramics
+  - gas sensors
+  - humidity
+version: 1.1.0
+date-released: 2026-12-06
