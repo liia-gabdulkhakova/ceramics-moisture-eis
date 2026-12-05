@@ -5,10 +5,12 @@ gamma is expanded in Gaussian radial basis functions centred on a log-spaced tau
 (as in Wan, Saccoccio, Chen, Ciucci, Electrochim. Acta 184 (2015) 483).  The coefficients are found by
 non-negative least squares with a second-derivative penalty  lambda * ||D2 x||^2.
 
-lambda is chosen with the real/imaginary cross-validation of Saccoccio et al. (Electrochim. Acta 147
-(2014) 470): the DRT is fitted to Re Z only and to Im Z only, and the two reconstructions must agree.
-Because the score is flat at small lambda (where gamma begins to oscillate), we take the largest lambda
-whose score is within 2x of the minimum.  This needs no knowledge of the noise level.
+lambda is fixed (default 1e-2) for the measured spectra; see scripts/lambda_selection.py and the README.
+Two automatic rules are implemented and work on synthetic data, but not on these measurements:
+  * choose_lambda: real/imaginary cross-validation of Saccoccio et al. (Electrochim. Acta 147 (2014) 470) --
+    the DRT is fitted to Re Z only and to Im Z only and the two reconstructions must agree; the largest
+    lambda whose score is within 2x of the minimum is taken;
+  * choose_lambda_gcv: generalised cross-validation.
 """
 from __future__ import annotations
 import numpy as np
@@ -140,7 +142,9 @@ class DRT:
         self.gcv_scan = (grid, scores)
         return grid[int(np.argmin(scores))]
 
-    def fit(self, lam=None, method="gcv"):
+    def fit(self, lam=1e-2, method=None):
+        """Fit with a fixed lambda (default 1e-2); pass lam=None and method="gcv" or "reim" to choose it
+        automatically."""
         if lam is None:
             lam = self.choose_lambda_gcv() if method == "gcv" else self.choose_lambda()
         self.lam = lam
