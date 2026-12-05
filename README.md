@@ -1,4 +1,4 @@
-# Ceramic CO₂-sensor pellets become conducting after days in CO₂ and recover on drying
+# Ceramic CO₂-sensor pellets become conducting between sessions in CO₂ and recover on drying
 
 *An EIS + DRT study of four ceramic pellets under CO₂ pressure cycling: Kramers–Kronig validation, distribution of relaxation times, equivalent-circuit fits.*
 
@@ -164,7 +164,7 @@ Raw spectra: `data/raw/<pellet>__<label>.csv` (freq_Hz, Zre_Ohm, Zim_Ohm; Zim wi
 
 ## How to cite
 
-Gabdulkhakova L. *Ceramic CO₂-sensor pellets become conducting after days in CO₂ and recover on drying* (2026).
+Gabdulkhakova L. *Ceramic CO₂-sensor pellets become conducting between sessions in CO₂ and recover on drying* (2026).
 GitHub: https://github.com/liia-gabdulkhakova/ceramics-moisture-eis (see `CITATION.cff`).
 
 ## References

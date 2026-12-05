@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 type: software
-title: "Ceramic CO2-sensor pellets become conducting after days in CO2 and recover on drying"
+title: "Ceramic CO2-sensor pellets become conducting between sessions in CO2 and recover on drying"
 abstract: >-
   Electrochemical impedance spectroscopy of four ceramic CO2-sensor pellets under CO2 pressure cycling:
   windowed linear Kramers-Kronig validation, distribution of relaxation times (Tikhonov, RBF, NNLS) and
