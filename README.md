@@ -8,6 +8,7 @@
 Analysis and code in this repository: Liia Gabdulkhakova. The raw spectra are published with the permission of O. I. Solovyov.
 This CO₂ pressure-cycling series (March 2025) is a separate experiment from our earlier work on the response of
 Ag₃VO₄ ceramics to carbon monoxide (CO).
+The analysis was developed locally and uploaded to GitHub in December 2026.
 
 Four ceramic pellets (CO₂-sensor prototypes `Local_02` … `Local_05` from the solid-electrolyte series in our sample log)
 were kept in a holder inside a closed plastic container and measured at room temperature as part of the lab's study of how
