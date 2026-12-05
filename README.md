@@ -1,4 +1,4 @@
-# Ceramic CO₂-sensor pellets switch impedance after pressure release, not on CO₂ addition
+# Ceramic CO₂-sensor pellets become conducting after days in CO₂ and recover on drying
 
 *An EIS + DRT study of four ceramic pellets under CO₂ pressure cycling: Kramers–Kronig validation, distribution of relaxation times, equivalent-circuit fits.*
 
@@ -6,71 +6,79 @@
 
 **Who did what.** Measurements: Liia Gabdulkhakova, in the group of O. I. Solovyov (MIPT), together with Ya. S. Krashchuk.
 Analysis and code in this repository: Liia Gabdulkhakova. The raw spectra are published with the permission of O. I. Solovyov.
-This CO₂ pressure-cycling series (March 2025) is a separate experiment from our earlier work on the response of
+This CO₂ pressure-cycling series is a separate experiment from our earlier work on the response of
 Ag₃VO₄ ceramics to carbon monoxide (CO).
 The analysis was developed locally and uploaded to GitHub in December 2026.
 
 Four ceramic pellets (CO₂-sensor prototypes `Local_02` … `Local_05` from the solid-electrolyte series in our sample log)
 were kept in a holder inside a closed plastic container and measured at room temperature as part of the lab's study of how
-moisture affects these ceramics. They went through the same sequence of gas steps, with one spectrum (2 MHz → 2 Hz,
-100 points) at every step:
+moisture affects these ceramics. They went through the same sequence of gas steps, with one or two spectra (2 MHz → 2 Hz,
+100 points) at every step. The steps were not done in one sitting: the source files are stored in folders named by date,
+so the sequence took four measurement sessions over about three weeks.
 
-| step | condition |
-|---|---|
-| 0 | ambient air, 1 atm |
-| 1 | + 3 atm CO₂ → 4 atm total, 75 % CO₂ |
-| 2 | pressure released to 1 atm (75 % CO₂) |
-| 3 | + 3 atm CO₂ again → 4 atm, 94 % CO₂ |
-| 4 | released to 1 atm (94 % CO₂) |
-| 5 | ambient air over P₄O₁₀ (desiccant), repeated spectra while drying |
+| step | condition | session (folder date) |
+|---|---|---|
+| 0 | ambient air, 1 atm | 1 (30.04) |
+| 1 | + 3 atm CO₂ → 4 atm total, 75 % CO₂ | 1 (30.04) |
+| 2 | pressure released to 1 atm (75 % CO₂) | 2 (15.05), about two weeks later |
+| 3 | + 3 atm CO₂ again → 4 atm, 94 % CO₂ | 2 (15.05), same day |
+| 4 | released to 1 atm (94 % CO₂) | 3 (21.05) |
+| 5 | ambient air over P₄O₁₀ (desiccant), repeated spectra while drying | 4 (from 22.05) |
 
-65 spectra in total. The protocol above is decoded from the header rows of the original lab spreadsheets
-(pressure and CO₂ fraction are written there for every spectrum). Which composition each `Local_N` pellet has, and the
+65 spectra in total, one of which (`Local_02` drying `08_?`) is a duplicate of drying `08`. The protocol is decoded from the
+header rows of the original lab spreadsheets (pressure and CO₂ fraction are written there for every spectrum; the CO₂
+fractions are calculated from the pressures, not measured). Which composition each `Local_N` pellet has, and the
 electrode geometry, were not recorded with the data (identifying them was left as a separate task in the lab), so the
 analysis below relies only on what the spectra themselves show and gives resistances and capacitances, not conductivities.
 
-The question: **is the response caused by CO₂, or by something else that happens in the chamber?**
+The question: **what makes these pellets conducting at room temperature?**
 
 ## Main result
 
 ![protocol response](figures/fig1_protocol_response.png)
 
-* **Adding 3 atm of CO₂ (1 → 4 atm total) barely changes anything.** Step 0 → 1, |Z| at 1 kHz: −9 % for `Local_02`,
-  +2 % for `Local_03`, −1 % and 0 % for `Local_04`/`Local_05`. In air `Local_04`/`Local_05` are nearly capacitive
-  (phase −80…−84°, |Z|(1 kHz) ≈ 3.6–4.1 MΩ); their effective capacitance grows from 24 pF at 2 MHz to ≈ 39–43 pF at
-  1 kHz (dielectric loss), and below a few hundred hertz the signal reaches the analyser's reliable limit.
-* **The big change happens when the pressure is released.** Step 1 → 2: |Z| at 1 kHz falls ×465 (`Local_02`,
-  82 kΩ → 177 Ω), ×2.1 (`Local_03`) and ×364 / ×362 for `Local_04` / `Local_05`, which turn from almost pure capacitors
-  into ~10 kΩ conductors.
-* **Re-pressurising changes little, releasing again lowers |Z| further.** Step 2 → 3: −2…+41 %; step 3 → 4:
-  +9 % (`Local_02`, which stays at ~180 Ω throughout) and −46…−93 % for the other three.
-* **The high-frequency capacitance roughly doubles** in the released state: 22 → 39 pF (`Local_03`), 24 → 44 pF (`Local_05`).
-  This is consistent with a thin high-permittivity layer forming between the electrodes.
-* **Drying over P₄O₁₀ restores the insulating state** (`Local_02`: 177 Ω → 140–175 kΩ over 12 of the 13 drying spectra, even above the initial 90 kΩ in humid air).
-  The remaining spectrum (`Local_02` drying repeat 3, file `…N02_03_q`) is capacitive, 3.6 MΩ at 1 kHz, and resembles the
-  capacitive `Local_04` drying spectra; it is probably mislabelled or a lost contact, and it is left out of the range.
+* **Adding 3 atm of CO₂ (1 → 4 atm total) changes almost nothing within the same session.** Step 0 → 1, |Z| at 1 kHz:
+  −9 % for `Local_02`, +2 % for `Local_03`, −1 % and 0 % for `Local_04`/`Local_05`. In air `Local_04`/`Local_05` are nearly
+  capacitive (phase −80…−84°, |Z|(1 kHz) ≈ 3.6–4.1 MΩ); their effective capacitance grows from 24 pF at 2 MHz to
+  ≈ 39–43 pF at 1 kHz (dielectric loss), and below a few hundred hertz the signal reaches the analyser's reliable limit.
+* **At the next session, about two weeks later, the pellets are conducting.** Step 1 → 2: |Z| at 1 kHz falls ×465
+  (`Local_02`, 82 kΩ → 177 Ω), ×2.1 (`Local_03`) and ×364 / ×362 for `Local_04` / `Local_05`, which turn from almost pure
+  capacitors into ~10 kΩ conductors. For `Local_04`/`Local_05` these factors are lower bounds, because their insulating
+  state is close to the limit of the analyser and fixture.
+* **After that the conducting state persists.** Step 2 → 3 (same day): −2…+41 %; step 3 → 4: +9 % (`Local_02`, which stays
+  at ~180 Ω throughout) and −46…−93 % for the other three.
+* **The high-frequency capacitance roughly doubles** between sessions 1 and 2: 22 → 39 pF (`Local_03`), 24 → 44 pF
+  (`Local_05`). This is consistent with a thin high-permittivity layer forming on the pellets, but a change of holder or
+  cables between sessions would give the same jump, so it is not taken as proof.
+* **Drying over P₄O₁₀ restores the insulating state of `Local_02`** (177 Ω → 140–175 kΩ over 12 of the 13 drying spectra,
+  even above the initial 90 kΩ in humid air), as a smooth time series: |Z| at 10 Hz rises steadily from 241 to 324 kΩ.
+  Two drying spectra carry the experimenter's own note `mb_local_4` ("maybe Local 4") in their source file names
+  (`Local_02` drying 03, `Local_05` drying 02), and both indeed match the `Local_04` drying spectra; they are left out.
+  The `Local_04`/`Local_05` drying spectra (3.4–4.3 MΩ, 1–20 pF) look like an open circuit with stray capacitance and are
+  not used as evidence of recovery.
 
-**Conclusion:** the switch follows the pressure release, not the CO₂ addition. Adding
-3 atm of CO₂ does almost nothing, and the conducting state appears only after decompression. The design cannot fully separate
-moisture from CO₂, however: the most conducting state is also the one with the highest CO₂ fraction at 1 atm, any mechanism
-involving water would involve CO₂ dissolved in it, and time since the start of the protocol is a confounder.
+**Conclusion:** the pellets became conducting between the first and second sessions and stayed conducting until they were
+dried. Adding CO₂ itself changes nothing on the time scale of one session. Because each step is separated by days, this
+protocol cannot tell whether the change was caused by the long exposure to CO₂ and room moisture, by the pressure
+release, or by handling between sessions.
 
-**Interpretation (a hypothesis, not proven by these data):** fast decompression cools the gas adiabatically
-and water condenses on the pellets. A rough check that this is possible: room air at 25 °C and 30–50 % RH has a water
-partial pressure of 1–1.6 kPa; after release to 1 atm with ¾ of the gas being CO₂ it is 0.25–0.4 kPa, i.e. a frost point of
-about −10…−5 °C, while an ideal adiabatic expansion 4 → 1 atm would cool the gas to ≈ 210 K. Even a small fraction of that
-cooling, or the cold walls after release, crosses the frost point.
-The condensed film, with CO₂ dissolved in it, carries ionic current and raises the capacitance (ε of water ≈ 80).
-One observation does not fit simple condensation: `Local_02` stays at ~180 Ω through re-pressurisation, when the gas warms
-back up and condensed water should start to evaporate. A hygroscopic or carbonate surface layer that keeps the water once it
-has formed would explain this as well; the two cannot be distinguished here.
+**Interpretation (a hypothesis, not proven by these data):** during the days in the container a conducting layer formed on
+the pellet surface and in the grain boundaries: adsorbed and capillary-condensed water with CO₂ dissolved in it, and
+possibly carbonate or hydroxocarbonate and ions leached from the ceramic. Such a layer conducts by proton hopping along
+the water film, lowers the impedance and raises the permittivity, as reported for ceramics in humid air
+(Farahani et al. 2014) and for room-temperature CO₂ sensing on oxides, where CO₂ dissolved in a water film forms
+hydroxocarbonates (Tanvir et al. 2016); NASICON-type electrolytes also exchange Na⁺ for protons in contact with aqueous
+solutions (Dück et al. 2025). The layer explains why the conducting state
+lasts for days and survives re-pressurisation (`Local_02` stays at ~180 Ω), and why only drying removes it. A short-lived
+effect of the release itself, such as fog from adiabatic cooling, would disappear within minutes once the gas warms
+up again, so it cannot explain a state that persists from one session to the next.
 
 This fits what we saw earlier on Ag₃Sc₂(VO₄)₃ ceramic: after years of drying, the low-frequency (grain-boundary) arc changed
 by orders of magnitude with humidity while the bulk arc changed less than two-fold, and the pellet had still not reached
 equilibrium with room air after two days (Krashchuk, Gabdulkhakova, Solovyov, MIPT conference abstracts, 2025).
 
-**Proposed control experiment:** repeat the same pressure cycle with dry N₂ (no CO₂) and with humid N₂,
-log chamber temperature and humidity, and record |Z|(1 kHz) continuously during the release.
+**Proposed control experiment:** keep the same pellets for the same time in dry CO₂, in humid N₂ and in humid air, with the
+same holder and cables throughout, log temperature and humidity, and record |Z|(1 kHz) daily and during each pressure change.
 
 ## Method
 
@@ -156,7 +164,7 @@ Raw spectra: `data/raw/<pellet>__<label>.csv` (freq_Hz, Zre_Ohm, Zim_Ohm; Zim wi
 
 ## How to cite
 
-Gabdulkhakova L. *Ceramic CO₂-sensor pellets switch impedance after pressure release, not on CO₂ addition* (2026).
+Gabdulkhakova L. *Ceramic CO₂-sensor pellets become conducting after days in CO₂ and recover on drying* (2026).
 GitHub: https://github.com/liia-gabdulkhakova/ceramics-moisture-eis (see `CITATION.cff`).
 
 ## References
@@ -164,4 +172,7 @@ GitHub: https://github.com/liia-gabdulkhakova/ceramics-moisture-eis (see `CITATI
 * M. Schönleber, E. Ivers-Tiffée, *Electrochem. Commun.* 58 (2015) 15 — Lin-KK with a series capacitance.
 * T. H. Wan, M. Saccoccio, C. Chen, F. Ciucci, *Electrochim. Acta* 184 (2015) 483 — DRT with RBF discretisation.
 * M. Saccoccio, T. H. Wan, C. Chen, F. Ciucci, *Electrochim. Acta* 147 (2014) 470 — re/im cross-validation for λ.
+* H. Farahani, R. Wagiran, M. N. Hamidon, *Sensors* 14 (2014) 7881, doi:10.3390/s140507881 — humidity sensors: protonic conduction in adsorbed water on ceramics.
+* N. B. Tanvir, O. Yurchenko, Ch. Wilbertz, G. Urban, *J. Mater. Chem. A* 4 (2016) 5294, doi:10.1039/c5ta09089j — room-temperature CO₂ sensing on CuO via hydroxocarbonates, stronger in humid air.
+* G. Dück et al., *J. Mater. Chem. A* 13 (2025) 3010, doi:10.1039/d4ta05638h — Na⁺/proton exchange of NASICON in aqueous solutions.
 * Ya. S. Krashchuk, L. R. Gabdulkhakova, O. I. Solovyov, abstracts of the 67th MIPT scientific conference, 2025 (in Russian) — humidity and the true conductivity of Ag₃Sc₂(VO₄)₃.
