@@ -1,11 +1,16 @@
-"""Extract spectra from the lab xlsx files into tidy CSV (one file per spectrum)."""
+"""Extract spectra from the original lab xlsx files into tidy CSV (one file per spectrum).
+
+The lab spreadsheets themselves are not part of this repository (data/raw/ holds the extracted spectra);
+this script documents how data/raw/ was produced.  Usage:
+    python scripts/extract.py <folder with the lab xlsx files> data/raw
+"""
 import sys, re, csv, openpyxl, pathlib
-UP = pathlib.Path('/mnt/user-data/uploads')
-SRC = [('Local_02', '210c25a6-Local_02.xlsx', 'Лист1', 1, 3),
-       ('Local_03', '907a410b-Obobschenie_rezultatov_1_3.xlsx', 'Лист4', 0, 2),
-       ('Local_04', 'b30dbbdc-Local_04.xlsx', 'Лист1', 1, 3),
-       ('Local_05', '2f6d9978-Local_05.xlsx', 'Лист1', 1, 3)]
-out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+UP = pathlib.Path(sys.argv[1])
+SRC = [('Local_02', 'Local_02.xlsx', 'Лист1', 1, 3),
+       ('Local_03', 'Obobschenie_rezultatov_1_3.xlsx', 'Лист4', 0, 2),
+       ('Local_04', 'Local_04.xlsx', 'Лист1', 1, 3),
+       ('Local_05', 'Local_05.xlsx', 'Лист1', 1, 3)]
+out = pathlib.Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
 index = []
 for sensor, fn, sh, hrow, drow in SRC:
     ws = openpyxl.load_workbook(UP/fn, data_only=True)[sh]

@@ -1,8 +1,9 @@
-"""Full analysis of the four CO2-sensor prototypes (Local_02 … Local_05).
+"""Full analysis of the four solid-electrolyte ceramic pellets (Local_02 … Local_05) under CO2 pressure cycling.
 
 For every spectrum:
-  1. Lin-KK test -> valid frequency band (insulating states leave the analyser's range at low f);
-  2. model-free descriptors: |Z| at 1 MHz / 1 kHz / 10 Hz, effective capacitance at 1 MHz;
+  1. Lin-KK test -> widest valid frequency window (insulating states leave the analyser's range at low f,
+     and a few points at the top of the range carry cable artefacts);
+  2. model-free descriptors: |Z| at 1 MHz / 1 kHz / 10 Hz, effective capacitance at 2 MHz;
   3. DRT inside the valid band;
   4. for the conducting ("released") states, a CNLS fit of a film model  R0 - (R_film || Q_film) - Q_lf.
 Outputs go to results/ and figures/.
@@ -14,7 +15,7 @@ import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from eis import Circuit, fit_circuit, DRT
-from eis.kk import valid_band
+from eis.kk import valid_window
 from eis.io import load
 from eis.protocol import STEPS, step_of, repeat_of
 
@@ -39,7 +40,7 @@ for s in SENSORS:
     for p in sorted(glob.glob(str(ROOT / f"data/raw/{s}__*.csv"))):
         label = pathlib.Path(p).stem.split("__")[1]
         f, z = load(p)
-        keep, kk = valid_band(f, z)
+        keep, kk = valid_window(f, z)
         st = step_of(label)
         y1 = 1 / z[np.argmax(f)]
         row = dict(sensor=s, label=label, step=st, step_name=STEPS[st][0], repeat=repeat_of(label),
@@ -96,7 +97,7 @@ for ax, s in zip(axes, SENSORS):
             v = [r[key] for r in dry]
             ax.semilogy(5 + np.linspace(0, 0.6, len(v)), v, mk, ms=3, color="#7f8c8d",
                         mfc="none" if mk == "s" else None)
-    # mark states where 1 kHz is below the valid band (insulating)
+    # mark states where 1 kHz is outside the valid window (analyser ceiling)
     for r in rs + dry:
         if np.isnan(r["Z_1kHz"]):
             x = (r["step"] if r["step"] < 5 else 5.3) + 0.08 * (r["repeat"] % 3)
@@ -110,7 +111,7 @@ for ax, s in zip(axes, SENSORS):
 axes[0].set_ylabel("|Z|, Ω")
 axes[0].legend(fontsize=7, loc="lower left")
 axes[0].set_ylim(30, 4e7)
-fig.text(0.5, -0.04, "▲ = |Z| at 1 kHz above the analyser's valid range (Lin-KK fails), i.e. the sensor behaves as a pure capacitor (insulating). Shaded: steps right after pressure release.",
+fig.text(0.5, -0.04, "▲ = 1 kHz outside the Lin-KK-valid window (analyser limit for insulating states; drift for Local_03). Missing 10 Hz points: same reasons. Shaded: steps right after pressure release.",
          ha="center", fontsize=8, color="0.35")
 plt.tight_layout()
 plt.savefig(ROOT / "figures/fig1_protocol_response.png", dpi=150, bbox_inches="tight")
