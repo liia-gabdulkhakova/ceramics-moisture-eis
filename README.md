@@ -1,6 +1,6 @@
 # Ceramic CO₂-sensor pellets become conducting between sessions in CO₂ and recover on drying
 
-*An EIS + DRT study of four ceramic pellets under CO₂ pressure cycling: Kramers–Kronig validation, distribution of relaxation times, equivalent-circuit fits.*
+*An EIS + DRT study of four ceramic pellets through CO₂ pressure steps measured in four sessions days apart: Kramers–Kronig validation, distribution of relaxation times, equivalent-circuit fits.*
 
 **Author:** Liia Gabdulkhakova · ORCID [0009-0004-3281-9018](https://orcid.org/0009-0004-3281-9018)
 
@@ -51,7 +51,7 @@ The question: **what makes these pellets conducting at room temperature?**
   (`Local_05`). This is consistent with a thin high-permittivity layer forming on the pellets, but a change of holder or
   cables between sessions would give the same jump, so it is not taken as proof.
 * **Drying over P₄O₁₀ restores the insulating state of `Local_02`** (177 Ω → 140–175 kΩ over 12 of the 13 drying spectra,
-  even above the initial 90 kΩ in humid air), as a smooth time series: |Z| at 10 Hz rises steadily from 241 to 324 kΩ.
+  even above the initial 90 kΩ in humid air), and |Z| at 10 Hz rises from 241 to 314–326 kΩ by the end of the series, with two small dips.
   Two drying spectra carry the experimenter's own note `mb_local_4` ("maybe Local 4") in their source file names
   (`Local_02` drying 03, `Local_05` drying 02), and both indeed match the `Local_04` drying spectra; they are left out.
   The `Local_04`/`Local_05` drying spectra (3.4–4.3 MΩ, 1–20 pF) look like an open circuit with stray capacitance and are
